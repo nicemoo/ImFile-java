@@ -1,0 +1,65 @@
+name: 빌드
+
+# push할 때마다 JAR를 만들어 실행 결과에 올리고, v0.3.0 같은 태그이면 릴리스에도 올린다.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # 릴리스를 만드는 데 필요하다.
+
+jobs:
+  jar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: 태그와 pom.xml의 버전이 같은지 확인
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::태그는 $GITHUB_REF_NAME 인데 pom.xml의 버전은 $version 입니다."
+            exit 1
+          fi
+
+      - name: 테스트하고 Linux용 만들기
+        run: mvn -B package
+
+      - name: Windows용 만들기
+        run: mvn -B package -DskipTests -Dtarget=windows
+
+      - name: Linux용 JAR 올리기
+        uses: actions/upload-artifact@v7
+        with:
+          path: target/imfile-linux.jar
+          archive: false # zip으로 묶지 않고 JAR 그대로 받게 한다.
+          if-no-files-found: error
+
+      - name: Windows용 JAR 올리기
+        uses: actions/upload-artifact@v7
+        with:
+          path: target/imfile-windows.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: 릴리스 만들기
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" target/imfile-linux.jar target/imfile-windows.jar
+          --verify-tag --generate-notes --title "ImFile $GITHUB_REF_NAME"

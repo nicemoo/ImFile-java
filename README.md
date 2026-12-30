@@ -2,6 +2,20 @@
 
 Total Commander처럼 좌우 두 개의 파일 창을 쓰는 파일 관리자입니다. Java 25와 SWT로 만들었습니다. C++/Qt로 만든 [ImFile](../ImFile/README.md)과 기본 기능과 단축키가 같고, 압축파일을 폴더처럼 열어 볼 수 있습니다.
 
+## 내려받기
+
+실행하려면 Java 25 이상이 필요합니다.
+
+- **릴리스**: [Releases](https://github.com/nicemoo/ImFile-java/releases)에서 `imfile-linux.jar` 또는 `imfile-windows.jar`를 받습니다.
+- **최신 빌드**: [Actions](https://github.com/nicemoo/ImFile-java/actions/workflows/build.yml)에서 실행 결과를 열고 아래쪽 Artifacts에서 받습니다. GitHub에 로그인해야 하며 90일 뒤에 지워집니다.
+
+새 릴리스는 `pom.xml`의 `<version>`을 고쳐 커밋한 뒤 같은 번호의 태그를 올리면 자동으로 만들어집니다.
+
+```bash
+git tag v0.3.0
+git push origin master v0.3.0
+```
+
 ## 빌드와 실행
 
 준비물: JDK 25 이상, Maven 3.6.3 이상(64비트 Linux 또는 Windows)
